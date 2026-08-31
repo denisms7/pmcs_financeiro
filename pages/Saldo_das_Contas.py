@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
+import numpy as np
 from pathlib import Path
 
 st.title("Saldo das Contas de Despesa")
@@ -201,3 +202,68 @@ else:
     fig.update_yaxes(showgrid=False)
 
     st.plotly_chart(fig, use_container_width=True)
+
+st.divider()
+st.subheader("Proporção de Empenho entre as Secretarias")
+st.caption(
+    "Participação de cada Secretaria (Órgão) no total de Líquido Empenhado, "
+    "dentro dos filtros selecionados acima. Cor mais escura = maior valor empenhado."
+)
+
+pie_agg = filtered.groupby("Orgao_Nome", as_index=False)["Liquido_Empenhado"].sum()
+pie_agg = pie_agg[pie_agg["Liquido_Empenhado"] > 0].sort_values(
+    "Liquido_Empenhado", ascending=True
+).reset_index(drop=True)
+
+if pie_agg.empty:
+    st.info("Sem valores de empenho para exibir com os filtros atuais.")
+else:
+    # Rampa sequencial (1 matiz, claro -> escuro) em vez de cores categóricas: com
+    # todas as secretarias (inclusive as pequenas) exibidas, mais de 8 cores
+    # categóricas distintas deixaria de ser seguro para daltonismo. Aqui a cor
+    # carrega a magnitude (mais escuro = mais empenhado) e o nome/legenda carrega
+    # a identidade.
+    RAMPA_SEQUENCIAL = [
+        "#cde2fb", "#b7d3f6", "#9ec5f4", "#86b6ef", "#6da7ec", "#5598e7",
+        "#3987e5", "#2a78d6", "#256abf", "#1c5cab", "#184f95", "#104281", "#0d366b",
+    ]
+    n = len(pie_agg)
+    posicoes = np.linspace(0, len(RAMPA_SEQUENCIAL) - 1, n).round().astype(int)
+    pie_agg["cor"] = [RAMPA_SEQUENCIAL[i] for i in posicoes]
+
+    pie_agg = pie_agg.sort_values("Liquido_Empenhado", ascending=False).reset_index(drop=True)
+
+    try:
+        is_dark = st.context.theme.type == "dark"
+    except Exception:
+        is_dark = False
+
+    template = "plotly_dark" if is_dark else "plotly_white"
+    cor_borda = "#0e1117" if is_dark else "#ffffff"
+
+    fig_pizza = go.Figure(
+        data=[
+            go.Pie(
+                labels=pie_agg["Orgao_Nome"],
+                values=pie_agg["Liquido_Empenhado"],
+                hole=0.45,
+                sort=False,
+                marker=dict(colors=pie_agg["cor"], line=dict(color=cor_borda, width=2)),
+                texttemplate="%{percent:.1%}",
+                textposition="auto",
+                textfont=dict(size=12),
+                customdata=[fmt_moeda(v) for v in pie_agg["Liquido_Empenhado"]],
+                hovertemplate="<b>%{label}</b><br>Empenhado: %{customdata}<br>%{percent}<extra></extra>",
+            )
+        ]
+    )
+    fig_pizza.update_layout(
+        template=template,
+        height=90 + 34 * len(pie_agg),
+        margin=dict(l=10, r=10, t=10, b=10),
+        legend=dict(orientation="v", yanchor="middle", y=0.5, xanchor="left", x=1.02, font=dict(size=11)),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+    )
+
+    st.plotly_chart(fig_pizza, use_container_width=True)
