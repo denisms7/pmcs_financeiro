@@ -7,9 +7,10 @@ Aplicativo em [Streamlit](https://streamlit.io) para acompanhamento da execuçã
 ```
 app.py                  # ponto de entrada / navegação entre páginas
 pages/
-  Luidação Paga.py       # gastos municipais (em construção)
-  Saldo_das_Contas.py    # saldo das contas de despesa, filtros e gráficos
-  Fontes_de_Dados.py     # download dos PDFs originais e dos CSVs convertidos
+  Liquidacao_Empenhada.py  # despesa líquida empenhada, filtros, gráficos e ranking por fornecedor
+  Liquidacao_Paga.py       # despesa líquida paga (retenções x líquido), filtros, gráficos e ranking por fornecedor
+  Saldo_das_Contas.py      # saldo das contas de despesa, filtros e gráficos
+  Fontes_de_Dados.py       # download dos PDFs originais e dos CSVs convertidos
 data/
   pdf/                   # relatórios originais em PDF, exportados do Equiplano
   csv/                   # mesmos relatórios convertidos para CSV estruturado
