@@ -138,11 +138,14 @@ display_cols = {
     "Unidade_Nome": "Unidade",
     "Fornecedor_Nome": "Fornecedor",
     "Fonte": "Fonte (código)",
+    "Liquidacao": "Liquidação",
+    "Empenho": "Empenho",
     "Natureza": "Natureza da Despesa",
     "Valor_Pago": "Valor Pago",
     "Retencoes": "Retenções",
     "Liquido": "Líquido",
 }
+
 tabela = filtered[list(display_cols.keys())].rename(columns=display_cols)
 tabela["Data"] = tabela["Data"].dt.strftime("%d/%m/%Y")
 
